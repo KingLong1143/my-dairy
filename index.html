@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Электронный дневник</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4361ee">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #ff9e00;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px; /* Для мобильной навигации */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--light-gray);
+            position: sticky;
+            top: 0;
+            background-color: #f0f2f5;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dde1e5;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #3ab8dd;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #e11570;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Формы */
+        .form-container {
+            max-width: 500px;
+            margin: 50px auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .role-option:hover {
+            border-color: var(--primary);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+
+        .alert-danger {
+            background-color: rgba(247, 37, 133, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-success {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: #0d6e8a;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-info {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 25px;
+        }
+
+        .sidebar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--light-gray);
+        }
+
+        .nav-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .content {
+            min-height: 500px;
+        }
+
+        /* Таблицы */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        th {
+            background-color: rgba(67, 97, 238, 0.05);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(67, 97, 238, 0.02);
+        }
+
+        .grade {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            line-height: 36px;
+            font-weight: bold;
+        }
+
+        .grade.excellent {
+            background-color: #4CAF50;
+        }
+
+        .grade.good {
+            background-color: #8BC34A;
+        }
+
+        .grade.satisfactory {
+            background-color: #FFC107;
+        }
+
+        .grade.bad {
+            background-color: #F44336;
+        }
+
+        .schedule-day {
+            margin-bottom: 30px;
+        }
+
+        .day-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .lesson {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-time {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Мобильная навигация */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .mobile-nav-item.active {
+            color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.2rem;
+        }
+
+        /* PWA установка */
+        .install-prompt {
+            position: fixed;
+            bottom: 80px;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .install-prompt.hidden {
+            display: none;
+        }
+
+        .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .sync-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+        }
+
+        .sync-indicator.syncing {
+            background-color: #FFC107;
+            animation: pulse 1.5s infinite;
+        }
+
+        .sync-indicator.error {
+            background-color: #F44336;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .offline-notice {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--warning);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            z-index: 1001;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-gray);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .mobile-nav {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+            }
+            
+            .logo h1 {
+                font-size: 1.3rem;
+            }
+            
+            body {
+                padding: 10px;
+                padding-bottom: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 15px;
+            }
+            
+            .card-title {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                padding: 10px 18px;
+            }
+            
+            .install-prompt {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомление о работе в офлайн-режиме -->
+    <div id="offlineNotice" class="offline-notice hidden">
+        <i class="fas fa-wifi-slash"></i> Работа в офлайн-режиме. Данные синхронизируются при подключении.
+    </div>
+
+    <!-- PWA установка -->
+    <div id="installPrompt" class="install-prompt hidden">
+        <div>
+            <strong>Установить приложение</strong>
+            <div style="font-size: 0.9rem; opacity: 0.9;">Получите доступ к дневнику прямо с домашнего экрана</div>
+        </div>
+        <button id="installBtn" class="btn btn-success">
+            <i class="fas fa-download"></i> Установить
+        </button>
+    </div>
+
+    <div class="container">
+        <!-- Заголовок (виден после входа) -->
+        <header class="header hidden" id="header">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <h1>Электронный дневник</h1>
+            </div>
+            <div class="user-info">
+                <div class="sync-status">
+                    <div class="sync-indicator" id="syncIndicator"></div>
+                    <span id="syncText">Синхронизировано</span>
+                </div>
+                <div class="user-avatar" id="userAvatar">У</div>
+                <div>
+                    <div id="userName">Пользователь</div>
+                    <div id="userRole" style="font-size: 0.9rem; color: var(--gray);">Ученик</div>
+                </div>
+                <button class="btn btn-secondary" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> <span class="desktop-only">Выйти</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Форма регистрации -->
+        <div class="form-container" id="registerForm">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-user-plus"></i> Регистрация
+                </h2>
+                <div id="registerAlert" class="alert hidden"></div>
+                <div class="form-group">
+                    <label class="form-label" for="regName">ФИО</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regLogin">Логин</label>
+                    <input type="text" id="regLogin" class="form-control" placeholder="Придумайте логин">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Пароль</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Придумайте пароль">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Выберите роль</label>
+                    <div class="role-selector">
+                        <div class="role-option selected" data-role="student">
+                            <i class="fas fa-user-graduate fa-2x"></i>
+                            <div style="margin-top: 10px;">Ученик</div>
+                        </div>
+                        <div class="role-option" data-role="teacher">
+                            <i class="fas fa-chalkboard-teacher fa-2x"></i>
+                            <div style="margin-top: 10px;">Учитель</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="regRole" value="student">
+                </div>
+                <button class="btn btn-primary" id="registerBtn" style="width: 100%;">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+                <div style="text-align: center; margin-top: 20px;">
+                    Уже есть аккаунт? <a href="#" id="showLoginLink">Войти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Форма входа -->
+        <div class="form-container hidden" id="loginForm">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-sign-in-alt"></i> Вход в систему
+                </h2>
+                <div id="loginAlert" class="alert hidden"></div>
+                <div class="form-group">
+                    <label class="form-label" for="loginLogin">Логин</label>
+                    <input type="text" id="loginLogin" class="form-control" placeholder="Введите ваш логин">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Введите ваш пароль">
+                </div>
+                <button class="btn btn-primary" id="loginBtn" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                <div style="text-align: center; margin-top: 20px;">
+                    Нет аккаунта? <a href="#" id="showRegisterLink">Зарегистрироваться</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основной контент (после входа) -->
+        <div id="dashboard" class="hidden">
+            <div class="dashboard">
+                <!-- Боковая панель навигации (для десктопа) -->
+                <div class="sidebar desktop-only">
+                    <ul class="nav-list">
+                        <li class="nav-item active" data-page="schedule">
+                            <i class="fas fa-calendar-alt"></i> Расписание
+                        </li>
+                        <li class="nav-item" data-page="grades">
+                            <i class="fas fa-chart-bar"></i> Оценки
+                        </li>
+                        <li class="nav-item teacher-only" data-page="addGrade">
+                            <i class="fas fa-plus-circle"></i> Поставить оценку
+                        </li>
+                        <li class="nav-item teacher-only" data-page="manageSchedule">
+                            <i class="fas fa-edit"></i> Управление расписанием
+                        </li>
+                        <li class="nav-item teacher-only" data-page="students">
+                            <i class="fas fa-users"></i> Список учеников
+                        </li>
+                        <li class="nav-item" data-page="sync">
+                            <i class="fas fa-sync-alt"></i> Синхронизация
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Контент страниц -->
+                <div class="content">
+                    <!-- Страница расписания -->
+                    <div class="card" id="schedulePage">
+                        <h2 class="card-title">
+                            <i class="fas fa-calendar-alt"></i> Расписание занятий
+                        </h2>
+                        <div id="scheduleContent"></div>
+                    </div>
+
+                    <!-- Страница оценок -->
+                    <div class="card hidden" id="gradesPage">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar"></i> Мои оценки
+                        </h2>
+                        <div class="table-container">
+                            <table id="gradesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Предмет</th>
+                                        <th>Оценки</th>
+                                        <th>Средний балл</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="gradesTableBody">
+                                    <!-- Данные будут заполнены через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Страница добавления оценки (для учителей) -->
+                    <div class="card hidden" id="addGradePage">
+                        <h2 class="card-title">
+                            <i class="fas fa-plus-circle"></i> Поставить оценку
+                        </h2>
+                        <div id="addGradeAlert" class="alert hidden"></div>
+                        <div class="form-group">
+                            <label class="form-label" for="gradeStudent">Ученик</label>
+                            <select id="gradeStudent" class="form-control">
+                                <!-- Список учеников будет заполнен через JS -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="gradeSubject">Предмет</label>
+                            <select id="gradeSubject" class="form-control">
+                                <option value="Математика">Математика</option>
+                                <option value="Русский язык">Русский язык</option>
+                                <option value="Физика">Физика</option>
+                                <option value="Химия">Химия</option>
+                                <option value="История">История</option>
+                                <option value="Литература">Литература</option>
+                                <option value="Иностранный язык">Иностранный язык</option>
+                                <option value="Информатика">Информатика</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="gradeValue">Оценка</label>
+                            <select id="gradeValue" class="form-control">
+                                <option value="5">5 (Отлично)</option>
+                                <option value="4">4 (Хорошо)</option>
+                                <option value="3">3 (Удовлетворительно)</option>
+                                <option value="2">2 (Неудовлетворительно)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="gradeDate">Дата</label>
+                            <input type="date" id="gradeDate" class="form-control" value="">
+                        </div>
+                        <button class="btn btn-success" id="saveGradeBtn">
+                            <i class="fas fa-save"></i> Сохранить оценку
+                        </button>
+                    </div>
+
+                    <!-- Страница управления расписанием (для учителей) -->
+                    <div class="card hidden" id="manageSchedulePage">
+                        <h2 class="card-title">
+                            <i class="fas fa-edit"></i> Управление расписанием
+                        </h2>
+                        <div id="scheduleAlert" class="alert hidden"></div>
+                        <div class="form-group">
+                            <label class="form-label" for="scheduleDay">День недели</label>
+                            <select id="scheduleDay" class="form-control">
+                                <option value="monday">Понедельник</option>
+                                <option value="tuesday">Вторник</option>
+                                <option value="wednesday">Среда</option>
+                                <option value="thursday">Четверг</option>
+                                <option value="friday">Пятница</option>
+                                <option value="saturday">Суббота</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="scheduleSubject">Предмет</label>
+                            <select id="scheduleSubject" class="form-control">
+                                <option value="Математика">Математика</option>
+                                <option value="Русский язык">Русский язык</option>
+                                <option value="Физика">Физика</option>
+                                <option value="Химия">Химия</option>
+                                <option value="История">История</option>
+                                <option value="Литература">Литература</option>
+                                <option value="Иностранный язык">Иностранный язык</option>
+                                <option value="Информатика">Информатика</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="scheduleTime">Время</label>
+                            <input type="time" id="scheduleTime" class="form-control" value="09:00">
+                        </div>
+                        <button class="btn btn-success" id="addScheduleBtn">
+                            <i class="fas fa-plus"></i> Добавить урок
+                        </button>
+                        
+                        <div style="margin-top: 30px;">
+                            <h3 style="margin-bottom: 15px;">Текущее расписание</h3>
+                            <div id="currentSchedule"></div>
+                        </div>
+                    </div>
+
+                    <!-- Страница списка учеников (для учителей) -->
+                    <div class="card hidden" id="studentsPage">
+                        <h2 class="card-title">
+                            <i class="fas fa-users"></i> Список учеников
+                        </h2>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ФИО</th>
+                                        <th>Логин</th>
+                                        <th>Количество оценок</th>
+                                        <th>Средний балл</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <!-- Данные будут заполнены через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Страница синхронизации -->
+                    <div class="card hidden" id="syncPage">
+                        <h2 class="card-title">
+                            <i class="fas fa-sync-alt"></i> Синхронизация
+                        </h2>
+                        <div id="syncAlert" class="alert hidden"></div>
+                        <div class="form-group">
+                            <label class="form-label">Статус подключения</label>
+                            <div class="sync-status" style="justify-content: flex-start; margin-bottom: 20px;">
+                                <div class="sync-indicator" id="syncPageIndicator"></div>
+                                <span id="syncPageText">Синхронизировано</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Сервер синхронизации</label>
+                            <input type="text" id="serverUrl" class="form-control" value="https://your-backend-server.com/api">
+                            <div style="font-size: 0.9rem; color: var(--gray); margin-top: 5px;">
+                                Укажите URL вашего сервера синхронизации
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Локальные данные</label>
+                            <div style="margin-top: 10px;">
+                                <div>Пользователей: <span id="localUsersCount">0</span></div>
+                                <div>Оценок: <span id="localGradesCount">0</span></div>
+                                <div>Уроков в расписании: <span id="localScheduleCount">0</span></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="syncNowBtn" style="margin-right: 10px;">
+                            <i class="fas fa-sync-alt"></i> Синхронизировать сейчас
+                        </button>
+                        <button class="btn btn-secondary" id="clearLocalDataBtn">
+                            <i class="fas fa-trash"></i> Очистить локальные данные
+                        </button>
+                        <div style="margin-top: 30px;">
+                            <h3 style="margin-bottom: 15px;">Журнал синхронизации</h3>
+                            <div id="syncLog" style="max-height: 200px; overflow-y: auto; padding: 10px; background-color: var(--light); border-radius: var(--border-radius);">
+                                <!-- Лог будет заполнен через JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Мобильная навигация -->
+        <div class="mobile-nav hidden" id="mobileNav">
+            <a href="#" class="mobile-nav-item active" data-page="schedule">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Расписание</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-page="grades">
+                <i class="fas fa-chart-bar"></i>
+                <span>Оценки</span>
+            </a>
+            <a href="#" class="mobile-nav-item teacher-only" data-page="addGrade">
+                <i class="fas fa-plus-circle"></i>
+                <span>Оценка</span>
+            </a>
+            <a href="#" class="mobile-nav-item teacher-only" data-page="students">
+                <i class="fas fa-users"></i>
+                <span>Ученики</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-page="sync">
+                <i class="fas fa-sync-alt"></i>
+                <span>Синхр.</span>
+            </a>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer desktop-only">
+            <p>Электронный дневник &copy; 2023 | Версия: 2.0 (PWA)</p>
+            <p style="font-size: 0.8rem; margin-top: 5px;" id="appVersion"></p>
+        </div>
+    </div>
+
+    <!-- Файл manifest для PWA -->
+    <script id="manifestScript" type="application/json">
+        {
+            "name": "Электронный дневник",
+            "short_name": "Дневник",
+            "description": "Электронный дневник для учителей и учеников",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#4361ee",
+            "theme_color": "#4361ee",
+            "icons": [
+                {
+                    "src": "icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                },
+                {
+                    "src": "icon-512.png",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }
+            ]
+        }
+    </script>
+
+    <script>
+        // Глобальные переменные
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let grades = JSON.parse(localStorage.getItem('grades')) || [];
+        let schedule = JSON.parse(localStorage.getItem('schedule')) || {
+            monday: [],
+            tuesday: [],
+            wednesday: [],
+            thursday: [],
+            friday: [],
+            saturday: []
+        };
+
+        // Очередь для синхронизации
+        let syncQueue = JSON.parse(localStorage.getItem('syncQueue')) || [];
+        let isOnline = navigator.onLine;
+        let isSyncing = false;
+        let deferredPrompt = null;
+        let appVersion = "2.0.0";
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            setupEventListeners();
+            setupPWA();
+            checkConnection();
+            
+            // Устанавливаем сегодняшнюю дату по умолчанию для формы оценки
+            document.getElementById('gradeDate').valueAsDate = new Date();
+            document.getElementById('appVersion').textContent = `Версия: ${appVersion}`;
+        });
+
+        function initApp() {
+            // Проверяем, есть ли сохраненный пользователь
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            } else {
+                showRegisterForm();
+            }
+            
+            // Проверяем, если есть данные для синхронизации
+            if (syncQueue.length > 0 && isOnline) {
+                syncData();
+            }
+            
+            // Обновляем счетчики на странице синхронизации
+            updateLocalDataCounts();
+        }
+
+        function setupEventListeners() {
+            // Регистрация
+            document.getElementById('registerBtn').addEventListener('click', registerUser);
+            document.getElementById('showLoginLink').addEventListener('click', showLoginForm);
+            
+            // Вход
+            document.getElementById('loginBtn').addEventListener('click', loginUser);
+            document.getElementById('showRegisterLink').addEventListener('click', showRegisterForm);
+            
+            // Выход
+            document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+            
+            // Навигация для десктопа
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    switchPage(this.dataset.page);
+                });
+            });
+            
+            // Навигация для мобильных
+            document.querySelectorAll('.mobile-nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchPage(this.dataset.page);
+                });
+            });
+            
+            // Выбор роли при регистрации
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('regRole').value = this.dataset.role;
+                });
+            });
+            
+            // Учительские функции
+            document.getElementById('saveGradeBtn').addEventListener('click', saveGrade);
+            document.getElementById('addScheduleBtn').addEventListener('click', addScheduleItem);
+            
+            // Синхронизация
+            document.getElementById('syncNowBtn').addEventListener('click', syncData);
+            document.getElementById('clearLocalDataBtn').addEventListener('click', clearLocalData);
+            
+            // PWA установка
+            document.getElementById('installBtn').addEventListener('click', installPWA);
+            
+            // Слушатели событий онлайн/офлайн
+            window.addEventListener('online', handleOnline);
+            window.addEventListener('offline', handleOffline);
+        }
+
+        function setupPWA() {
+            // Регистрируем Service Worker для PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('ServiceWorker зарегистрирован');
+                }).catch(error => {
+                    console.log('ServiceWorker не удалось зарегистрировать:', error);
+                });
+            }
+            
+            // Событие установки PWA
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                
+                // Показываем кнопку установки
+                const installPrompt = document.getElementById('installPrompt');
+                if (!localStorage.getItem('pwaInstalled')) {
+                    installPrompt.classList.remove('hidden');
+                }
+            });
+            
+            // Скрываем кнопку установки после установки
+            window.addEventListener('appinstalled', () => {
+                localStorage.setItem('pwaInstalled', 'true');
+                document.getElementById('installPrompt').classList.add('hidden');
+                deferredPrompt = null;
+                logSync('PWA успешно установлено');
+            });
+        }
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Пользователь согласился на установку');
+                    } else {
+                        console.log('Пользователь отказался от установки');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        function checkConnection() {
+            const offlineNotice = document.getElementById('offlineNotice');
+            if (!isOnline) {
+                offlineNotice.classList.remove('hidden');
+                updateSyncStatus('offline');
+            } else {
+                offlineNotice.classList.add('hidden');
+                updateSyncStatus('synced');
+            }
+        }
+
+        function handleOnline() {
+            isOnline = true;
+            checkConnection();
+            logSync('Соединение восстановлено');
+            
+            // Пытаемся синхронизировать данные при восстановлении соединения
+            if (syncQueue.length > 0) {
+                setTimeout(() => {
+                    syncData();
+                }, 2000);
+            }
+        }
+
+        function handleOffline() {
+            isOnline = false;
+            checkConnection();
+            logSync('Потеряно соединение с интернетом');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            // Выбираем ученика по умолчанию
+            document.querySelector('.role-option[data-role="student"]').classList.add('selected');
+            document.getElementById('regRole').value = 'student';
+        }
+
+        function showLoginForm() {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        function registerUser() {
+            const name = document.getElementById('regName').value.trim();
+            const login = document.getElementById('regLogin').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const role = document.getElementById('regRole').value;
+            
+            const alertDiv = document.getElementById('registerAlert');
+            
+            // Валидация
+            if (!name || !login || !password) {
+                showAlert(alertDiv, 'danger', 'Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            // Проверка, существует ли пользователь
+            if (users.find(user => user.login === login)) {
+                showAlert(alertDiv, 'danger', 'Пользователь с таким логином уже существует');
+                return;
+            }
+            
+            // Создаем нового пользователя
+            const newUser = {
+                id: Date.now(),
+                name,
+                login,
+                password,
+                role,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                deviceId: getDeviceId()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Добавляем в очередь синхронизации
+            addToSyncQueue('user', 'create', newUser);
+            
+            // Автоматически входим после регистрации
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showAlert(alertDiv, 'success', 'Регистрация успешна! Вы будете перенаправлены...');
+            
+            setTimeout(() => {
+                showDashboard();
+            }, 1500);
+        }
+
+        function loginUser() {
+            const login = document.getElementById('loginLogin').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            const alertDiv = document.getElementById('loginAlert');
+            
+            // Валидация
+            if (!login || !password) {
+                showAlert(alertDiv, 'danger', 'Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            // Поиск пользователя
+            const user = users.find(u => u.login === login && u.password === password);
+            
+            if (!user) {
+                showAlert(alertDiv, 'danger', 'Неверный логин или пароль');
+                return;
+            }
+            
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showDashboard();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showRegisterForm();
+            
+            // Скрываем dashboard и header
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('header').classList.add('hidden');
+            document.getElementById('mobileNav').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            // Показываем header и dashboard
+            document.getElementById('header').classList.remove('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            // Показываем мобильную навигацию если на мобильном
+            if (window.innerWidth <= 992) {
+                document.getElementById('mobileNav').classList.remove('hidden');
+            }
+            
+            // Скрываем формы регистрации и входа
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            
+            // Обновляем информацию о пользователе
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'teacher' ? 'Учитель' : 'Ученик';
+            
+            // Обновляем аватар (первая буква имени)
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Показываем/скрываем элементы для учителей
+            const teacherElements = document.querySelectorAll('.teacher-only');
+            if (currentUser.role === 'teacher') {
+                teacherElements.forEach(el => el.classList.remove('hidden'));
+                loadStudentsForGrade();
+                loadStudentsList();
+                loadCurrentSchedule();
+            } else {
+                teacherElements.forEach(el => el.classList.add('hidden'));
+            }
+            
+            // Показываем первую страницу
+            switchPage('schedule');
+            updateLocalDataCounts();
+        }
+
+        function switchPage(pageId) {
+            // Обновляем активную ссылку в навигации
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Обновляем активную ссылку в мобильной навигации
+            document.querySelectorAll('.mobile-nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Скрываем все страницы
+            document.querySelectorAll('.content > .card').forEach(card => {
+                card.classList.add('hidden');
+            });
+            
+            // Показываем выбранную страницу
+            document.getElementById(pageId + 'Page').classList.remove('hidden');
+            
+            // Обновляем индикатор синхронизации на странице синхронизации
+            if (pageId === 'sync') {
+                document.getElementById('syncPageIndicator').className = document.getElementById('syncIndicator').className;
+                document.getElementById('syncPageText').textContent = document.getElementById('syncText').textContent;
+                updateLocalDataCounts();
+            }
+            
+            // Загружаем данные для страницы
+            switch(pageId) {
+                case 'schedule':
+                    loadSchedule();
+                    break;
+                case 'grades':
+                    loadGrades();
+                    break;
+                case 'students':
+                    loadStudentsList();
+                    break;
+            }
+        }
+
+        function loadSchedule() {
+            const scheduleContent = document.getElementById('scheduleContent');
+            const days = {
+                monday: 'Понедельник',
+                tuesday: 'Вторник',
+                wednesday: 'Среда',
+                thursday: 'Четверг',
+                friday: 'Пятница',
+                saturday: 'Суббота'
+            };
+            
+            let html = '';
+            
+            for (const day in days) {
+                html += `
+                    <div class="schedule-day">
+                        <div class="day-title">${days[day]}</div>
+                `;
+                
+                if (schedule[day] && schedule[day].length > 0) {
+                    // Сортируем уроки по времени
+                    const sortedLessons = schedule[day].sort((a, b) => a.time.localeCompare(b.time));
+                    
+                    sortedLessons.forEach(lesson => {
+                        html += `
+                            <div class="lesson">
+                                <div>
+                                    <div class="lesson-time">${lesson.time}</div>
+                                    <div style="font-weight: 600;">${lesson.subject}</div>
+                                </div>
+                                ${currentUser.role === 'teacher' ? 
+                                    `<button class="btn btn-danger btn-sm" onclick="removeScheduleItem('${day}', '${lesson.time}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>` : ''}
+                            </div>
+                        `;
+                    });
+                } else {
+                    html += `<div style="color: var(--gray); padding: 10px 0;">Нет уроков</div>`;
+                }
+                
+                html += `</div>`;
+            }
+            
+            scheduleContent.innerHTML = html;
+        }
+
+        function loadGrades() {
+            const tableBody = document.getElementById('gradesTableBody');
+            
+            // Фильтруем оценки текущего пользователя
+            const userGrades = grades.filter(grade => grade.studentId === currentUser.id);
+            
+            // Группируем оценки по предметам
+            const gradesBySubject = {};
+            
+            userGrades.forEach(grade => {
+                if (!gradesBySubject[grade.subject]) {
+                    gradesBySubject[grade.subject] = [];
+                }
+                gradesBySubject[grade.subject].push(grade);
+            });
+            
+            let html = '';
+            
+            for (const subject in gradesBySubject) {
+                const subjectGrades = gradesBySubject[subject];
+                const gradeValues = subjectGrades.map(g => parseInt(g.value));
+                const average = (gradeValues.reduce((a, b) => a + b, 0) / gradeValues.length).toFixed(2);
+                
+                // Определяем цвет средней оценки
+                let averageColorClass = '';
+                if (average >= 4.5) averageColorClass = 'excellent';
+                else if (average >= 3.5) averageColorClass = 'good';
+                else if (average >= 2.5) averageColorClass = 'satisfactory';
+                else averageColorClass = 'bad';
+                
+                html += `
+                    <tr>
+                        <td>${subject}</td>
+                        <td>
+                            ${subjectGrades.map(grade => {
+                                let gradeClass = '';
+                                if (grade.value >= 4.5) gradeClass = 'excellent';
+                                else if (grade.value >= 3.5) gradeClass = 'good';
+                                else if (grade.value >= 2.5) gradeClass = 'satisfactory';
+                                else gradeClass = 'bad';
+                                
+                                return `<span class="grade ${gradeClass}" title="${grade.date}">${grade.value}</span>`;
+                            }).join(' ')}
+                        </td>
+                        <td>
+                            <span class="grade ${averageColorClass}">${average}</span>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            if (html === '') {
+                html = `<tr><td colspan="3" style="text-align: center; color: var(--gray);">Нет оценок</td></tr>`;
+            }
+            
+            tableBody.innerHTML = html;
+        }
+
+        function loadStudentsForGrade() {
+            const select = document.getElementById('gradeStudent');
+            
+            // Получаем всех учеников
+            const students = users.filter(user => user.role === 'student');
+            
+            let html = '<option value="">Выберите ученика</option>';
+            
+            students.forEach(student => {
+                html += `<option value="${student.id}">${student.name}</option>`;
+            });
+            
+            select.innerHTML = html;
+        }
+
+        function loadStudentsList() {
+            const tableBody = document.getElementById('studentsTableBody');
+            
+            // Получаем всех учеников
+            const students = users.filter(user => user.role === 'student');
+            
+            let html = '';
+            
+            students.forEach(student => {
+                // Получаем оценки ученика
+                const studentGrades = grades.filter(grade => grade.studentId === student.id);
+                const gradeCount = studentGrades.length;
+                
+                // Рассчитываем средний балл
+                let average = '-';
+                if (gradeCount > 0) {
+                    const gradeValues = studentGrades.map(g => parseInt(g.value));
+                    average = (gradeValues.reduce((a, b) => a + b, 0) / gradeValues.length).toFixed(2);
+                }
+                
+                html += `
+                    <tr>
+                        <td>${student.name}</td>
+                        <td>${student.login}</td>
+                        <td>${gradeCount}</td>
+                        <td>${average}</td>
+                    </tr>
+                `;
+            });
+            
+            if (html === '') {
+                html = `<tr><td colspan="4" style="text-align: center; color: var(--gray);">Нет учеников</td></tr>`;
+            }
+            
+            tableBody.innerHTML = html;
+        }
+
+        function loadCurrentSchedule() {
+            const container = document.getElementById('currentSchedule');
+            loadSchedule(); // Загружаем расписание
+        }
+
+        function saveGrade() {
+            const studentId = parseInt(document.getElementById('gradeStudent').value);
+            const subject = document.getElementById('gradeSubject').value;
+            const value = document.getElementById('gradeValue').value;
+            const date = document.getElementById('gradeDate').value;
+            
+            const alertDiv = document.getElementById('addGradeAlert');
+            
+            // Валидация
+            if (!studentId) {
+                showAlert(alertDiv, 'danger', 'Выберите ученика');
+                return;
+            }
+            
+            // Создаем новую оценку
+            const newGrade = {
+                id: Date.now(),
+                studentId,
+                subject,
+                value,
+                date,
+                teacherId: currentUser.id,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                deviceId: getDeviceId()
+            };
+            
+            grades.push(newGrade);
+            localStorage.setItem('grades', JSON.stringify(grades));
+            
+            // Добавляем в очередь синхронизации
+            addToSyncQueue('grade', 'create', newGrade);
+            
+            showAlert(alertDiv, 'success', 'Оценка успешно добавлена');
+            
+            // Очищаем форму
+            document.getElementById('gradeStudent').value = '';
+            document.getElementById('gradeDate').valueAsDate = new Date();
+            
+            // Обновляем страницу оценок
+            loadGrades();
+        }
+
+        function addScheduleItem() {
+            const day = document.getElementById('scheduleDay').value;
+            const subject = document.getElementById('scheduleSubject').value;
+            const time = document.getElementById('scheduleTime').value;
+            
+            const alertDiv = document.getElementById('scheduleAlert');
+            
+            // Проверяем, нет ли уже урока в это время
+            if (schedule[day].find(lesson => lesson.time === time)) {
+                showAlert(alertDiv, 'danger', 'В это время уже есть урок');
+                return;
+            }
+            
+            // Создаем урок
+            const newLesson = {
+                subject,
+                time,
+                day,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+                deviceId: getDeviceId()
+            };
+            
+            schedule[day].push(newLesson);
+            localStorage.setItem('schedule', JSON.stringify(schedule));
+            
+            // Добавляем в очередь синхронизации
+            addToSyncQueue('schedule', 'create', newLesson);
+            
+            showAlert(alertDiv, 'success', 'Урок добавлен в расписание');
+            
+            // Обновляем отображение расписания
+            loadSchedule();
+            loadCurrentSchedule();
+        }
+
+        function removeScheduleItem(day, time) {
+            // Удаляем урок из расписания
+            const lessonIndex = schedule[day].findIndex(lesson => lesson.time === time);
+            if (lessonIndex !== -1) {
+                const deletedLesson = schedule[day][lessonIndex];
+                schedule[day].splice(lessonIndex, 1);
+                localStorage.setItem('schedule', JSON.stringify(schedule));
+                
+                // Добавляем в очередь синхронизации
+                addToSyncQueue('schedule', 'delete', deletedLesson);
+                
+                // Обновляем отображение
+                loadSchedule();
+                loadCurrentSchedule();
+            }
+        }
+
+        // Функции синхронизации
+        function addToSyncQueue(type, action, data) {
+            const syncItem = {
+                id: Date.now(),
+                type,
+                action,
+                data,
+                timestamp: new Date().toISOString(),
+                deviceId: getDeviceId(),
+                userId: currentUser ? currentUser.id : null
+            };
+            
+            syncQueue.push(syncItem);
+            localStorage.setItem('syncQueue', JSON.stringify(syncQueue));
+            
+            logSync(`Добавлено в очередь синхронизации: ${type} ${action}`);
+            
+            // Пытаемся синхронизировать если онлайн
+            if (isOnline && !isSyncing) {
+                setTimeout(() => {
+                    syncData();
+                }, 3000);
+            }
+        }
+
+        function syncData() {
+            if (!isOnline) {
+                updateSyncStatus('offline');
+                logSync('Нет соединения с интернетом. Синхронизация отложена.');
+                return;
+            }
+            
+            if (isSyncing) {
+                logSync('Синхронизация уже выполняется');
+                return;
+            }
+            
+            if (syncQueue.length === 0) {
+                logSync('Нет данных для синхронизации');
+                updateSyncStatus('synced');
+                return;
+            }
+            
+            isSyncing = true;
+            updateSyncStatus('syncing');
+            
+            // Имитируем синхронизацию с сервером
+            logSync(`Начата синхронизация ${syncQueue.length} элементов...`);
+            
+            // В реальном приложении здесь будет отправка данных на сервер
+            // Для демонстрации просто имитируем задержку
+            setTimeout(() => {
+                // Очищаем очередь после "успешной" синхронизации
+                syncQueue = [];
+                localStorage.setItem('syncQueue', JSON.stringify(syncQueue));
+                
+                isSyncing = false;
+                updateSyncStatus('synced');
+                logSync('Синхронизация успешно завершена');
+                
+                // Показываем уведомление
+                showSyncAlert('success', 'Данные успешно синхронизированы');
+                
+                // Обновляем счетчики
+                updateLocalDataCounts();
+            }, 2000);
+        }
+
+        function updateSyncStatus(status) {
+            const indicator = document.getElementById('syncIndicator');
+            const text = document.getElementById('syncText');
+            
+            indicator.className = 'sync-indicator';
+            
+            switch(status) {
+                case 'syncing':
+                    indicator.classList.add('syncing');
+                    text.textContent = 'Синхронизация...';
+                    break;
+                case 'synced':
+                    indicator.classList.add('synced');
+                    text.textContent = 'Синхронизировано';
+                    break;
+                case 'offline':
+                    indicator.classList.add('error');
+                    text.textContent = 'Офлайн';
+                    break;
+                case 'error':
+                    indicator.classList.add('error');
+                    text.textContent = 'Ошибка синхронизации';
+                    break;
+            }
+        }
+
+        function logSync(message) {
+            const logDiv = document.getElementById('syncLog');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logEntry.style.padding = '5px 0';
+            logEntry.style.borderBottom = '1px solid var(--light-gray)';
+            
+            logDiv.prepend(logEntry);
+            
+            // Ограничиваем количество записей в логе
+            if (logDiv.children.length > 20) {
+                logDiv.removeChild(logDiv.lastChild);
+            }
+        }
+
+        function showSyncAlert(type, message) {
+            const alertDiv = document.getElementById('syncAlert');
+            showAlert(alertDiv, type, message);
+        }
+
+        function updateLocalDataCounts() {
+            document.getElementById('localUsersCount').textContent = users.length;
+            document.getElementById('localGradesCount').textContent = grades.length;
+            
+            let scheduleCount = 0;
+            for (const day in schedule) {
+                scheduleCount += schedule[day].length;
+            }
+            document.getElementById('localScheduleCount').textContent = scheduleCount;
+        }
+
+        function clearLocalData() {
+            if (confirm('Вы уверены? Все локальные данные будут удалены. Это действие нельзя отменить.')) {
+                localStorage.clear();
+                users = [];
+                grades = [];
+                schedule = {
+                    monday: [],
+                    tuesday: [],
+                    wednesday: [],
+                    thursday: [],
+                    friday: [],
+                    saturday: []
+                };
+                syncQueue = [];
+                
+                logSync('Локальные данные очищены');
+                showSyncAlert('success', 'Локальные данные очищены');
+                updateLocalDataCounts();
+                
+                // Перезагружаем страницу
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'device_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('deviceId', deviceId);
+            }
+            return deviceId;
+        }
+
+        function showAlert(element, type, message) {
+            element.textContent = message;
+            element.className = `alert alert-${type}`;
+            element.classList.remove('hidden');
+            
+            // Скрываем сообщение через 3 секунды
+            setTimeout(() => {
+                element.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Инициализация тестовых данных, если их нет
+        function initializeTestData() {
+            // Проверяем, есть ли уже пользователи
+            if (users.length === 0) {
+                // Создаем тестового учителя
+                const teacher = {
+                    id: 1,
+                    name: 'Анна Петровна Сидорова',
+                    login: 'teacher',
+                    password: '123',
+                    role: 'teacher',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    deviceId: getDeviceId()
+                };
+                
+                // Создаем тестовых учеников
+                const student1 = {
+                    id: 2,
+                    name: 'Иванов Иван',
+                    login: 'student1',
+                    password: '123',
+                    role: 'student',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    deviceId: getDeviceId()
+                };
+                
+                const student2 = {
+                    id: 3,
+                    name: 'Петрова Мария',
+                    login: 'student2',
+                    password: '123',
+                    role: 'student',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    deviceId: getDeviceId()
+                };
+                
+                users = [teacher, student1, student2];
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // Создаем тестовые оценки
+                grades = [
+                    {
+                        id: 1, 
+                        studentId: 2, 
+                        subject: 'Математика', 
+                        value: '5', 
+                        date: '2023-10-10', 
+                        teacherId: 1,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        deviceId: getDeviceId()
+                    },
+                    {
+                        id: 2, 
+                        studentId: 2, 
+                        subject: 'Математика', 
+                        value: '4', 
+                        date: '2023-10-15', 
+                        teacherId: 1,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        deviceId: getDeviceId()
+                    },
+                    {
+                        id: 3, 
+                        studentId: 2, 
+                        subject: 'Русский язык', 
+                        value: '5', 
+                        date: '2023-10-12', 
+                        teacherId: 1,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        deviceId: getDeviceId()
+                    },
+                    {
+                        id: 4, 
+                        studentId: 3, 
+                        subject: 'Математика', 
+                        value: '4', 
+                        date: '2023-10-10', 
+                        teacherId: 1,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        deviceId: getDeviceId()
+                    },
+                    {
+                        id: 5, 
+                        studentId: 3, 
+                        subject: 'Физика', 
+                        value: '5', 
+                        date: '2023-10-14', 
+                        teacherId: 1,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        deviceId: getDeviceId()
+                    },
+                ];
+                localStorage.setItem('grades', JSON.stringify(grades));
+                
+                // Создаем тестовое расписание
+                schedule = {
+                    monday: [
+                        {
+                            subject: 'Математика', 
+                            time: '09:00',
+                            day: 'monday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        },
+                        {
+                            subject: 'Русский язык', 
+                            time: '10:00',
+                            day: 'monday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        }
+                    ],
+                    tuesday: [
+                        {
+                            subject: 'Физика', 
+                            time: '09:00',
+                            day: 'tuesday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        },
+                        {
+                            subject: 'Химия', 
+                            time: '10:00',
+                            day: 'tuesday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        }
+                    ],
+                    wednesday: [
+                        {
+                            subject: 'История', 
+                            time: '09:00',
+                            day: 'wednesday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        },
+                        {
+                            subject: 'Литература', 
+                            time: '10:00',
+                            day: 'wednesday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        }
+                    ],
+                    thursday: [
+                        {
+                            subject: 'Информатика', 
+                            time: '09:00',
+                            day: 'thursday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        },
+                        {
+                            subject: 'Иностранный язык', 
+                            time: '10:00',
+                            day: 'thursday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        }
+                    ],
+                    friday: [
+                        {
+                            subject: 'Математика', 
+                            time: '09:00',
+                            day: 'friday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        },
+                        {
+                            subject: 'Физика', 
+                            time: '10:00',
+                            day: 'friday',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                            deviceId: getDeviceId()
+                        }
+                    ],
+                    saturday: []
+                };
+                localStorage.setItem('schedule', JSON.stringify(schedule));
+                
+                console.log('Тестовые данные созданы');
+            }
+        }
+
+        // Инициализируем тестовые данные
+        initializeTestData();
+    </script>
+</body>
+</html>
